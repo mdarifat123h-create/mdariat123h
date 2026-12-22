@@ -23,10 +23,36 @@
       overflow-x: hidden;
     }
 
-    /* Top Search Bar */
-    .topbar {
+    /* Brand Bar (Now at the top) */
+    .brand-bar {
       position: sticky;
       top: 0;
+      z-index: 31;
+      background: rgba(17, 20, 32, 0.95);
+      backdrop-filter: blur(14px);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .brand-logo-box {
+      width: 124px;
+      height: 28px;
+      border: 1px solid rgba(255,255,255,0.45);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.04);
+    }
+    .brand-logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-name { font-size: 16px; font-weight: 700; }
+
+    /* Top Search Bar (Now below Brand Bar) */
+    .topbar {
+      position: sticky;
+      top: 49px;
       z-index: 30;
       background: rgba(17, 20, 32, 0.92);
       backdrop-filter: blur(14px);
@@ -54,26 +80,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    /* Brand Bar */
-    .brand-bar {
-      padding: 10px 14px 4px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-logo-box {
-      width: 124px;
-      height: 28px;
-      border: 1px solid rgba(255,255,255,0.45);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255,255,255,0.04);
-    }
-    .brand-logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-name { font-size: 16px; font-weight: 700; }
 
     /* Sections */
     .section { display: none; padding: 8px 12px; }
@@ -107,7 +113,7 @@
     .feed-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; cursor: pointer; }
     .feed-sub { font-size: 12px; color: var(--muted); }
 
-    /* Watch Sheet (YouTube-style vertical stack) */
+    /* Watch Sheet */
     .watch-sheet {
       position: fixed;
       inset: 0;
@@ -117,7 +123,7 @@
       flex-direction: column;
       overflow-y: auto;
       padding-bottom: 92px;
-      transition: all 0.25s ease;
+      transition: transform 0.2s ease, border-radius 0.2s ease;
     }
     .watch-sheet.open { display: flex; }
 
@@ -132,23 +138,46 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 36px;
-      z-index: 30;
+      height: 44px;
+      z-index: 32;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 8px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent);
+      padding: 6px 10px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
       touch-action: none;
+      cursor: grab;
     }
     .swipe-strip button {
-      background: rgba(0,0,0,0.55);
+      background: rgba(0,0,0,0.6);
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.28);
       border-radius: 999px;
-      padding: 3px 9px;
+      padding: 4px 10px;
       font-size: 12px;
       cursor: pointer;
+    }
+    .drag-handle-pill {
+      width: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.55);
+    }
+
+    /* Side/edge touch handle over video stage to swipe down easily */
+    .stage-swipe-rail {
+      position: absolute;
+      top: 44px;
+      bottom: 0;
+      left: 0;
+      width: 26px;
+      z-index: 30;
+      touch-action: none;
+      background: transparent;
+    }
+    .stage-swipe-rail.right {
+      left: auto;
+      right: 0;
     }
 
     .stage-wrap { display: flex; width: 100%; background: #000; }
@@ -188,7 +217,7 @@
     .side-ad-box.show { display: block; }
     .side-ad-box img, .side-ad-box video { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Watch details below video (like 58520.png) */
+    /* Watch details below video */
     .watch-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .watch-title { font-size: 17px; font-weight: 800; line-height: 1.35; margin: 0; }
     .watch-stats { font-size: 12px; color: var(--muted); }
@@ -282,9 +311,11 @@
       background: rgba(24, 30, 48, 0.92);
       backdrop-filter: blur(16px);
       border: 1px solid var(--cyan);
+      transform: none !important;
     }
     .watch-sheet.mini .watch-body,
     .watch-sheet.mini .swipe-strip,
+    .watch-sheet.mini .stage-swipe-rail,
     .watch-sheet.mini .side-ad-box { display: none !important; }
     .watch-sheet.mini .watch-sticky { width: 128px; height: 76px; flex-shrink: 0; }
     .watch-sheet.mini .stage-wrap,
@@ -336,17 +367,19 @@
 </head>
 <body>
 
-  <header class="topbar">
-    <input id="searchInput" type="text" placeholder="নাম বা ইউটিউব লিংক" />
-    <button class="search-btn" id="searchBtn">খুঁজুন</button>
-  </header>
-
+  <!-- Brand Bar (Top) -->
   <div class="brand-bar">
     <div class="brand-logo-box">
       <img id="brandLogoImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='124' height='28'><rect width='100%' height='100%' fill='%23182035'/><text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' fill='%2300d4ff' font-family='sans-serif' font-size='12' font-weight='bold'>LOGO</text></svg>" alt="Logo" />
     </div>
     <div class="brand-name" id="brandNameText">Arafat</div>
   </div>
+
+  <!-- Search Bar (Below Brand Bar) -->
+  <header class="topbar">
+    <input id="searchInput" type="text" placeholder="নাম বা ইউটিউব লিংক" />
+    <button class="search-btn" id="searchBtn">খুঁজুন</button>
+  </header>
 
   <section class="section active" id="sec-home"><div class="feed-list" id="homeFeed"></div></section>
   <section class="section" id="sec-live"><div class="feed-list" id="liveFeed"></div></section>
@@ -357,11 +390,15 @@
     <div class="watch-sticky">
       <div class="swipe-strip" id="swipeStrip">
         <button id="minBtn">↓</button>
+        <div class="drag-handle-pill"></div>
         <div style="display:flex;gap:6px;">
           <button id="fullBtn">⤢</button>
           <button id="closeBtn">✕</button>
         </div>
       </div>
+
+      <div class="stage-swipe-rail" id="swipeRailLeft"></div>
+      <div class="stage-swipe-rail right" id="swipeRailRight"></div>
 
       <div class="stage-wrap" id="stageWrap">
         <div class="stage">
@@ -534,291 +571,4 @@
               <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" />
               ${v.isLive ? `<span class="live-badge">LIVE</span>` : ""}
             </div>
-            <div class="feed-meta">
-              <div class="feed-title" onclick="openWatch('${v.id}', '${t}', '${v.channel || "@arafattv"}')">${v.title}</div>
-              <div class="feed-sub">${v.channel || "@arafattv"}</div>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      const lives = list.filter(v => v.isLive);
-      $("liveFeed").innerHTML = lives.length
-        ? lives.map(v => `<div class="feed-card"><div class="thumb" onclick="openWatch('${v.id}', '${v.title.replace(/'/g, "\\'")}', '@live')"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" /><span class="live-badge">LIVE</span></div><div class="feed-meta"><div class="feed-title">${v.title}</div></div></div>`).join("")
-        : `<p style="color:var(--muted);">এখন কোনো লাইভ স্ট্রিম চালু নেই।</p>`;
-    }
-
-    async function handleSearch() {
-      const q = $("searchInput").value.trim();
-      if (!q) return renderFeeds();
-      const ytId = extractYouTubeId(q);
-      if (ytId) {
-        const item = { id: ytId, title: `Video (${ytId})`, channel: "@arafattv", isLive: q.includes("/live/"), mp4Url: "" };
-        await saveVideoPermanent(item);
-        renderFeeds();
-        openWatch(item.id, item.title, item.channel);
-        return;
-      }
-      if (config.apiKey) {
-        try {
-          const url = `https://www.googleapis.com/youtube/v3/search?key=${encodeURIComponent(config.apiKey)}&q=${encodeURIComponent(q)}&part=snippet&maxResults=20&type=video`;
-          const data = await (await fetch(url)).json();
-          if (data.items?.length) {
-            renderFeeds(data.items.map(it => ({
-              id: it.id.videoId, title: it.snippet.title,
-              channel: `@${it.snippet.channelTitle.replace(/\s+/g, "").toLowerCase()}`,
-              isLive: it.snippet.liveBroadcastContent === "live", mp4Url: ""
-            })));
-            return;
-          }
-        } catch (e) {}
-      }
-      renderFeeds(config.videos.filter(v => v.title.toLowerCase().includes(q.toLowerCase())));
-    }
-
-    $("searchBtn").onclick = handleSearch;
-    $("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") handleSearch(); });
-
-    function clearAdTimers() {
-      clearInterval(adTimerInterval);
-      clearTimeout(midAdTimeout);
-      $("inVideoAd").classList.remove("show");
-      $("sideAdBox").classList.remove("show");
-      $("stageWrap").classList.remove("with-side");
-      $("adMediaContainer").innerHTML = "";
-      $("sideAdBox").innerHTML = "";
-    }
-
-    function runOverlayAd(dur) {
-      const ad = config.ad;
-      if (!ad?.active || !ad.mediaUrl) return;
-      const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(ad.mediaUrl);
-      $("adMediaContainer").innerHTML = isVideo ? `<video src="${ad.mediaUrl}" autoplay playsinline muted></video>` : `<img src="${ad.mediaUrl}" alt="Ad" />`;
-      $("inVideoAd").classList.add("show");
-      let left = Math.max(10, Math.min(3600, Number(dur) || 10));
-      $("adCountdown").textContent = `${left}s`;
-      analytics.adViews += 1;
-      saveJSON("at_analytics_v2", analytics);
-      bus.postMessage({ type: "sync" });
-      adTimerInterval = setInterval(() => {
-        left -= 1;
-        analytics.adSecondsTotal += 1;
-        saveJSON("at_analytics_v2", analytics);
-        bus.postMessage({ type: "sync" });
-        $("adCountdown").textContent = `${left}s`;
-        if (left <= 0) { clearInterval(adTimerInterval); $("inVideoAd").classList.remove("show"); }
-      }, 1000);
-    }
-
-    function startAds() {
-      clearAdTimers();
-      const ad = config.ad;
-      if (!ad?.active || !ad.mediaUrl) return;
-      const dur = Math.max(10, Math.min(3600, Number(ad.durationSec) || 15));
-      if (ad.position === "front") runOverlayAd(dur);
-      else if (ad.position === "middle") midAdTimeout = setTimeout(() => runOverlayAd(dur), 12000);
-      else if (ad.position === "side") {
-        const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(ad.mediaUrl);
-        $("sideAdBox").innerHTML = isVideo ? `<video src="${ad.mediaUrl}" autoplay loop muted playsinline></video>` : `<img src="${ad.mediaUrl}" alt="Ad" />`;
-        $("sideAdBox").classList.add("show");
-        $("stageWrap").classList.add("with-side");
-      }
-    }
-
-    function renderComments(id) {
-      const list = commentsMap[id] || ["দারুণ ভিডিও!"];
-      $("commentsHead").textContent = `Comments ${list.length}`;
-      $("commentsList").innerHTML = list.map(c => `<div>• ${c}</div>`).join("");
-    }
-
-    async function renderSuggestions(activeId) {
-      let pool = config.videos.filter(v => v.id !== activeId);
-      if (config.apiKey && currentVideo?.title) {
-        try {
-          const q = encodeURIComponent(currentVideo.title.split(" ").slice(0, 3).join(" "));
-          const url = `https://www.googleapis.com/youtube/v3/search?key=${encodeURIComponent(config.apiKey)}&q=${q}&part=snippet&maxResults=10&type=video`;
-          const data = await (await fetch(url)).json();
-          if (data.items?.length) {
-            pool = [...data.items.map(it => ({ id: it.id.videoId, title: it.snippet.title, channel: `@${it.snippet.channelTitle.replace(/\s+/g,"").toLowerCase()}` })).filter(x => x.id !== activeId), ...pool];
-          }
-        } catch (e) {}
-      }
-
-      if (config.ad?.active && config.ad.mediaUrl) {
-        const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(config.ad.mediaUrl);
-        $("promoCard").style.display = "block";
-        $("promoCard").innerHTML = isVideo
-          ? `<video src="${config.ad.mediaUrl}" autoplay loop muted playsinline></video>`
-          : `<img src="${config.ad.mediaUrl}" alt="Promo" />`;
-      } else {
-        $("promoCard").style.display = "none";
-      }
-
-      $("suggestList").innerHTML = pool.slice(0, 15).map(v => {
-        const t = v.title.replace(/'/g, "\\'");
-        return `
-          <div class="suggest-card" onclick="openWatch('${v.id}', '${t}', '${v.channel || "@arafattv"}')">
-            <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" />
-            <div class="suggest-info">
-              <div class="suggest-title">${v.title}</div>
-              <div class="feed-sub">${v.channel || "@arafattv"}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.openWatch = (id, title, channel = "@arafattv") => {
-      currentVideo = { id, title, channel };
-      $("ytFrame").src = `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3`;
-      $("watchTitle").textContent = title;
-      $("miniTitle").textContent = title;
-      $("channelHandle").textContent = channel;
-      $("channelAvatar").textContent = (channel.replace("@", "")[0] || "A").toUpperCase();
-      $("likeBtn").textContent = likes.includes(id) ? "👍 Liked" : "👍 Like";
-      $("subBtn").textContent = subs.includes(channel) ? "Subscribed" : "Subscribe";
-      $("subBtn").classList.toggle("active", subs.includes(channel));
-      $("watchStats").textContent = `ID: ${id}`;
-      $("watchSheet").classList.add("open");
-      $("watchSheet").classList.remove("mini", "full-screen");
-      $("watchSheet").scrollTop = 0;
-      renderComments(id);
-      startAds();
-      renderSuggestions(id);
-    };
-
-    $("likeBtn").onclick = () => {
-      if (!currentVideo) return;
-      likes = likes.includes(currentVideo.id) ? likes.filter(x => x !== currentVideo.id) : [...likes, currentVideo.id];
-      saveJSON("at_likes_v2", likes);
-      $("likeBtn").textContent = likes.includes(currentVideo.id) ? "👍 Liked" : "👍 Like";
-    };
-
-    $("subBtn").onclick = () => {
-      if (!currentVideo) return;
-      const ch = currentVideo.channel;
-      subs = subs.includes(ch) ? subs.filter(x => x !== ch) : [...subs, ch];
-      saveJSON("at_subs_v2", subs);
-      $("subBtn").textContent = subs.includes(ch) ? "Subscribed" : "Subscribe";
-      $("subBtn").classList.toggle("active", subs.includes(ch));
-    };
-
-    $("commentSendBtn").onclick = () => {
-      if (!currentVideo) return;
-      const txt = $("commentInput").value.trim();
-      if (!txt) return;
-      commentsMap[currentVideo.id] = [txt, ...(commentsMap[currentVideo.id] || [])];
-      saveJSON("at_comments_v2", commentsMap);
-      $("commentInput").value = "";
-      renderComments(currentVideo.id);
-    };
-
-    function shareLink(app) {
-      if (!currentVideo) return;
-      syncHash();
-      const link = `${location.origin}${location.pathname}#v=${currentVideo.id}`;
-      if (app === "wa") window.open(`https://wa.me/?text=${encodeURIComponent(link)}`, "_blank");
-      else if (app === "fb") window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`, "_blank");
-      else { navigator.clipboard?.writeText(link); alert("শেয়ার লিংক কপি হয়েছে।"); }
-    }
-    $("shareWa").onclick = () => shareLink("wa");
-    $("shareFb").onclick = () => shareLink("fb");
-    $("shareCopy").onclick = () => shareLink("copy");
-
-    $("dlBtn").onclick = () => {
-      if (!currentVideo) return;
-      const vid = config.videos.find(v => v.id === currentVideo.id);
-      const url = vid?.mp4Url || (config.downloadEndpoint ? `${config.downloadEndpoint}${encodeURIComponent(currentVideo.id)}` : "");
-      analytics.downloads += 1;
-      saveJSON("at_analytics_v2", analytics);
-      bus.postMessage({ type: "sync" });
-      if (!url) return alert("সরাসরি MP4 ডাউনলোড লিংক বা এন্ডপয়েন্ট এডমিন প্যানেলে যুক্ত করা হয়নি।");
-      const a = document.createElement("a");
-      a.href = url; a.download = `${currentVideo.id}.mp4`; a.target = "_blank";
-      document.body.appendChild(a); a.click(); a.remove();
-    };
-
-    function toggleFull() {
-      const s = $("watchSheet");
-      const full = s.classList.toggle("full-screen");
-      if (full && s.requestFullscreen) s.requestFullscreen().catch(() => {});
-      else if (!full && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    }
-    $("fullBtn").onclick = $("fullWideBtn").onclick = toggleFull;
-
-    let startY = 0;
-    $("swipeStrip").addEventListener("pointerdown", e => startY = e.clientY);
-    $("swipeStrip").addEventListener("pointerup", e => {
-      if (e.clientY - startY > 38) { $("watchSheet").classList.remove("full-screen"); $("watchSheet").classList.add("mini"); }
-    });
-    $("minBtn").onclick = () => { $("watchSheet").classList.remove("full-screen"); $("watchSheet").classList.add("mini"); };
-    $("miniExpBtn").onclick = () => $("watchSheet").classList.remove("mini");
-    $("miniExpand").onclick = e => { if (e.target.tagName !== "BUTTON") $("watchSheet").classList.remove("mini"); };
-    $("closeBtn").onclick = $("miniCloseBtn").onclick = () => {
-      clearAdTimers();
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      $("watchSheet").classList.remove("open", "mini", "full-screen");
-      $("ytFrame").src = "";
-    };
-
-    function renderProfile() {
-      if (session) {
-        $("profileView").innerHTML = `<div class="profile-card"><h3>${session.username}</h3><p style="color:var(--muted);">${session.email || ""}</p><button class="pill cyan" onclick="logoutUser()">Logout</button></div>`;
-        return;
-      }
-      $("profileView").innerHTML = `
-        <div class="auth-card">
-          <form id="authForm">
-            <h2 style="margin:0 0 12px;">${isRegisterMode ? "Register" : "Login"}</h2>
-            <input id="authUser" type="text" placeholder="Username" required />
-            ${isRegisterMode ? `<input id="authEmail" type="email" placeholder="Email" required />` : ""}
-            <input id="authPass" type="password" placeholder="Password" required />
-            <button class="auth-submit" type="submit">${isRegisterMode ? "Register" : "Login"}</button>
-            <div style="margin-top:10px;text-align:center;color:var(--cyan);cursor:pointer;font-size:13px;" id="toggleAuth">
-              ${isRegisterMode ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
-            </div>
-          </form>
-        </div>`;
-      $("toggleAuth").onclick = () => { isRegisterMode = !isRegisterMode; renderProfile(); };
-      $("authForm").onsubmit = e => {
-        e.preventDefault();
-        const username = $("authUser").value.trim();
-        const email = $("authEmail") ? $("authEmail").value.trim() : "";
-        const password = $("authPass").value;
-        const accounts = loadJSON("at_accounts_v2", []);
-        if (isRegisterMode) {
-          if (accounts.some(a => a.username.toLowerCase() === username.toLowerCase())) return alert("এই Username ইতিমধ্যে ব্যবহৃত হয়েছে।");
-          accounts.push({ username, email, password });
-          saveJSON("at_accounts_v2", accounts);
-          session = { username, email };
-        } else {
-          const found = accounts.find(a => a.username === username && a.password === password);
-          if (!found) return alert("Username বা Password সঠিক নয়।");
-          session = { username: found.username, email: found.email };
-        }
-        saveJSON("at_session_v2", session);
-        renderProfile();
-      };
-    }
-    window.logoutUser = () => { session = null; localStorage.removeItem("at_session_v2"); renderProfile(); };
-
-    document.querySelectorAll(".nav-item").forEach(btn => {
-      btn.onclick = () => {
-        const target = btn.dataset.sec;
-        document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === `sec-${target}`));
-        if (target === "profile") renderProfile();
-      };
-    });
-
-    bus.onmessage = () => {
-      config = loadJSON("at_config_v2", config);
-      analytics = loadJSON("at_analytics_v2", analytics);
-      applyBrand(); renderFeeds();
-      if (currentVideo) renderSuggestions(currentVideo.id);
-    };
-
-    loadSharedFromHash(); applyBrand(); renderFeeds(); renderProfile(); pullSharedCloud();
-  </script>
-</body>
-</html>
+            <d
